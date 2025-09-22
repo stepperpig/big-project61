@@ -25,45 +25,22 @@ NGramMap::NGramMap() = default;
 
 NGramMap::NGramMap(const std::string& wordsfile, const std::string& countsfile) {
 
+    std::cout << "Opening: " << wordsfile << std::endl;
     // Parse the words file
-    std::ifstream infile(wordsfile);
-    if (!infile.is_open()) {
-        std::cerr << "something went wrong." << std::endl;
-        return;
-    } else {
-        while (!infile.eof()) {
-            std::string line;
-            std::getline(infile, line);
-            std::vector<std::string> tokens = ssplit(line, "\t");
-            std::string word = tokens[0];
-            int year = std::stoi(tokens[1]);
-            double appearances = std::stod(tokens[2]);
-
-            if (MAP.contains(word)) {
-                const std::pair<int, double> p = {year, appearances};
-                TimeSeries ts = getTS(word);
-                ts.insertYear(year, appearances);
-            } else {
-                const std::pair<int, double> p = {year, appearances};
-                TimeSeries ts;
-                ts.insertYear(year, appearances);
-                insertTS(word, ts);
-            }
-        }
-    }
+    parse_words(wordsfile);
 
     // Parse counts file
-    while (!infile.eof()) {
-        std::string line;
-        std::getline(infile, line);
-        std::vector<std::string> tokens = ssplit(line, ",");
-        int year = std::stoi(tokens[0]);
-        double totalAppearances = std::stod(tokens[1]);
-
-        if (!COUNTS.contains(year)) {
-        }
-    }
-    infile.close();
+    // while (!infile.eof()) {
+    //     std::string line;
+    //     std::getline(infile, line);
+    //     std::vector<std::string> tokens = ssplit(line, ",");
+    //     int year = std::stoi(tokens[0]);
+    //     double totalAppearances = std::stod(tokens[1]);
+    //
+    //     if (!COUNTS.contains(year)) {
+    //     }
+    // }
+    // infile.close();
 }
 
 TimeSeries NGramMap::countHistory(std::string word, int startYear, int endYear) {
@@ -166,4 +143,46 @@ void NGramMap::print_words() {
     for (int i = 0; i < words.size(); i++) {
         std::cout << words[i] << std::endl;
     }
+}
+
+std::vector<std::string> NGramMap::get_words() {
+    std::vector<std::string> words;
+    for (const auto& pair : MAP) {
+        words.push_back(pair.first);
+    }
+    return words;
+}
+
+void NGramMap::parse_words(const std::string& wordsfile) {
+    std::ifstream infile(wordsfile);
+    if (!infile) {
+        std::cerr << "file doesn't even exist bruh" << std::endl;
+        return;
+    }
+
+    if (!infile.is_open()) {
+        std::cerr << "something went wrong." << std::endl;
+        return;
+    } else {
+        std::string line;
+        while (getline(infile, line)) {
+            std::istringstream iss(line);
+            std::vector<std::string> tokens = ssplit(line, "\t");
+            std::string word = tokens[0];
+            int year = std::stoi(tokens[1]);
+            double appearances = std::stod(tokens[2]);
+
+            if (containsWord(word)) {
+                const std::pair<int, double> p = {year, appearances};
+                TimeSeries ts = getTS(word);
+                ts.insertYear(year, appearances);
+            } else {
+                const std::pair<int, double> p = {year, appearances};
+                TimeSeries ts;
+                ts.insertYear(year, appearances);
+                insertTS(word, ts);
+            }
+        }
+    }
+    infile.close();
 }

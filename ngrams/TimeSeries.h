@@ -43,6 +43,8 @@ public:
     bool contains(int year);
 
     bool empty();
+
+    std::string toString();
 };
 
 

@@ -46,6 +46,10 @@ public:
     void insertYear(int year, double totalCount);
 
     void print_words();
+
+    std::vector<std::string> get_words();
+
+    void parse_words(const std::string& wordsfile);
 };
 
 #endif //BIG_PROJECT61_NGRAMMAP_H

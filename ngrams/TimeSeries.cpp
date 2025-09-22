@@ -5,6 +5,9 @@
 #include "TimeSeries.h"
 #include <vector>
 #include <algorithm>
+#include <iostream>
+#include <string>
+#include <sstream>
 
 TimeSeries::TimeSeries() : MIN_YEAR(1400), MAX_YEAR(2100) {
 }
@@ -123,4 +126,17 @@ bool TimeSeries::contains(int year) {
 
 bool TimeSeries::empty() {
     return TS.empty();
+}
+
+std::string TimeSeries::toString() {
+    std::stringstream ss;
+    ss << "{";
+    bool first = true;
+    for (const auto& pair : TS) {
+        if (!first) ss << ", ";
+        ss << "\"" << pair.first << "\": " << pair.second;
+        first = false;
+    }
+    ss << "}";
+    return ss.str();
 }
