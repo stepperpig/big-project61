@@ -40,11 +40,11 @@ public:
 
     void insertYear(int year, double value);
 
-    bool contains(int year);
+    bool contains(int year) const;
 
-    bool empty();
+    bool empty() const;
 
-    std::string toString();
+    std::string toString() const;
 };
 
 

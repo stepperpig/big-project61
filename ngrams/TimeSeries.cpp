@@ -120,21 +120,21 @@ int TimeSeries::lastKey() {
 
 }
 
-bool TimeSeries::contains(int year) {
+bool TimeSeries::contains(const int year) const {
     return TS.contains(year);
 }
 
-bool TimeSeries::empty() {
+bool TimeSeries::empty() const {
     return TS.empty();
 }
 
-std::string TimeSeries::toString() {
+std::string TimeSeries::toString() const {
     std::stringstream ss;
     ss << "{";
     bool first = true;
-    for (const auto& pair : TS) {
+    for (const auto&[y, ap] : TS) {
         if (!first) ss << ", ";
-        ss << "\"" << pair.first << "\": " << pair.second;
+        ss << "\"" << y << "\": " << ap;
         first = false;
     }
     ss << "}";

@@ -9,14 +9,25 @@
 #include <iostream>
 
 #include <fstream>
+#include <ranges>
 #include <sstream>
+#include <utility>
 #include <utility>
 
 namespace {
     std::vector<std::string> ssplit(const std::string& s, const std::string& delimiter) {
-        std::stringstream ss(s);
+        std::string ss = s;
         std::vector<std::string> tokens;
-        for (std::string w; ss >> w; ) tokens.push_back(w);
+        size_t pos = 0;
+        std::string token;
+
+        while ((pos = ss.find(delimiter)) != std::string::npos) {
+            token = ss.substr(0, pos);
+            tokens.push_back(token);
+            ss.erase(0, pos + delimiter.length());
+        }
+        tokens.push_back(token); // add final token
+
         return tokens;
     }
 }
@@ -28,6 +39,8 @@ NGramMap::NGramMap(const std::string& wordsfile, const std::string& countsfile) 
     std::cout << "Opening: " << wordsfile << std::endl;
     // Parse the words file
     parse_words(wordsfile);
+
+    print_words();
 
     // Parse counts file
     // while (!infile.eof()) {
@@ -43,7 +56,7 @@ NGramMap::NGramMap(const std::string& wordsfile, const std::string& countsfile) 
     // infile.close();
 }
 
-TimeSeries NGramMap::countHistory(std::string word, int startYear, int endYear) {
+TimeSeries NGramMap::countHistory(const std::string& word, int startYear, int endYear) {
     TimeSeries ts;
     if (!MAP.contains(word)) return ts;
     ts = getTS(word);
@@ -51,7 +64,7 @@ TimeSeries NGramMap::countHistory(std::string word, int startYear, int endYear) 
     return bounded_ts;
 }
 
-TimeSeries NGramMap::countHistory(std::string word) {
+TimeSeries NGramMap::countHistory(const std::string& word) {
     TimeSeries ts;
     if (!MAP.contains(word)) return ts;
     ts = getTS(word);
@@ -60,27 +73,27 @@ TimeSeries NGramMap::countHistory(std::string word) {
 
 TimeSeries NGramMap::totalCountHistory() {
     TimeSeries ts;
-    for (const auto& pair : COUNTS) {
-        ts.insertYear(pair.first, pair.second);
+    for (const auto&[fst, snd] : COUNTS) {
+        ts.insertYear(fst, snd);
     }
     return ts;
 }
 
-TimeSeries NGramMap::weightHistory(std::string word, int startYear, int endYear) {
+TimeSeries NGramMap::weightHistory(const std::string& word, const int startYear, const int endYear) {
     TimeSeries ts;
-    TimeSeries ts2 = totalCountHistory();
+    const TimeSeries ts2 = totalCountHistory();
     if (!MAP.contains(word)) {
         return ts;
     } else {
         ts = countHistory(word, startYear, endYear);
-        TimeSeries bounded_ts2(ts2, startYear, endYear);
+        const TimeSeries bounded_ts2(ts2, startYear, endYear);
         return ts.dividedBy(bounded_ts2);
     }
 }
 
 TimeSeries NGramMap::weightHistory(std::string word) {
     TimeSeries ts;
-    TimeSeries ts2 = totalCountHistory();
+    const TimeSeries ts2 = totalCountHistory();
     if (!MAP.contains(word)) {
         return ts;
     } else {
@@ -98,7 +111,7 @@ TimeSeries NGramMap::summedWeightHistory(std::vector<std::string> words, int sta
         if (sum.empty()) sum = countHistory(word, startYear, endYear);
         else sum = sum.plus(ts);
     }
-    TimeSeries total(totalCountHistory(), startYear, endYear);
+    const TimeSeries total(totalCountHistory(), startYear, endYear);
     return sum.dividedBy(total);
 }
 
@@ -112,7 +125,7 @@ TimeSeries NGramMap::summedWeightHistory(std::vector<std::string> words) {
         else sum = sum.plus(ts);
     }
 
-    TimeSeries total = totalCountHistory();
+    const TimeSeries total = totalCountHistory();
     return sum.dividedBy(total);
 }
 
@@ -136,25 +149,27 @@ void NGramMap::insertYear(int year, double totalCount) {
 
 void NGramMap::print_words() {
     std::vector<std::string> words;
-    for (const auto& pair : MAP) {
-        words.push_back(pair.first);
+    for (const auto &key: MAP | std::views::keys) {
+        words.push_back(key);
     }
 
-    for (int i = 0; i < words.size(); i++) {
-        std::cout << words[i] << std::endl;
+    for (const auto & word : words) {
+        std::cout << word << std::endl;
     }
 }
 
 std::vector<std::string> NGramMap::get_words() {
     std::vector<std::string> words;
-    for (const auto& pair : MAP) {
-        words.push_back(pair.first);
+    for (const auto &key: MAP | std::views::keys) {
+        words.push_back(key);
     }
     return words;
 }
 
 void NGramMap::parse_words(const std::string& wordsfile) {
-    std::ifstream infile(wordsfile);
+    const std::string WORDS_FILE = "/Users/kaiwenli/Documents/projects/skeleton-sp24/data/ngrams/words_that_start_with_q.csv";
+
+    std::ifstream infile(wordsfile, std::ios::in);
     if (!infile) {
         std::cerr << "file doesn't even exist bruh" << std::endl;
         return;
@@ -168,7 +183,7 @@ void NGramMap::parse_words(const std::string& wordsfile) {
         while (getline(infile, line)) {
             std::istringstream iss(line);
             std::vector<std::string> tokens = ssplit(line, "\t");
-            std::string word = tokens[0];
+            const std::string& word = tokens[0];
             int year = std::stoi(tokens[1]);
             double appearances = std::stod(tokens[2]);
 

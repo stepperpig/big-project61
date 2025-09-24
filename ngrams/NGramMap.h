@@ -20,13 +20,13 @@ public:
 
     NGramMap();
 
-    TimeSeries countHistory(std::string word, int startYear, int endYear);
+    TimeSeries countHistory(const std::string& word, int startYear, int endYear);
 
-    TimeSeries countHistory(std::string word);
+    TimeSeries countHistory(const std::string& word);
 
     TimeSeries totalCountHistory();
 
-    TimeSeries weightHistory(std::string word, int startYear, int endYear);
+    TimeSeries weightHistory(const std::string& word, int startYear, int endYear);
 
     TimeSeries weightHistory(std::string word);
 
