@@ -50,6 +50,8 @@ public:
     std::vector<std::string> get_words();
 
     void parse_words(const std::string& wordsfile);
+
+    void parse_counts(const std::string &countsfile);
 };
 
 #endif //BIG_PROJECT61_NGRAMMAP_H

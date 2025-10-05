@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <iostream>
 #include <utility>
 
 int main()
@@ -12,29 +13,22 @@ int main()
 
     crow::SimpleApp app; //define your crow application
 
-    const std::string WORDS_FILE = "/Users/kaiwenli/Documents/projects/skeleton-sp24/data/ngrams/top_14377_words.csv";
+    const std::string WORDS_FILE = "/Users/kaiwenli/Documents/projects/skeleton-sp24/data/ngrams/very_short.csv";
     const std::string TOTAL_COUNTS_FILE = "/Users/kaiwenli/Documents/projects/skeleton-sp24/data/ngrams/total_counts.csv";
     NGramMap ngm(WORDS_FILE, TOTAL_COUNTS_FILE);
 
-    // std::vector<std::string> words = ngm.get_words();
-    // std::map<std::string, TimeSeries> histories;
-    //
-    // for (const std::string& w : words) {
-    //     TimeSeries ts = ngm.countHistory(w, 1860, 1950);
-    //     std::pair<std::string, TimeSeries> pair = std::make_pair(w, ts);
-    //     histories.insert(pair);
-    // }
-    //
-    // for (const auto&[word, hist] : histories) {
-    //     TimeSeries ts = hist;
-    //     res += word + ": ";
-    //     res += ts.toString();
-    //     res += "\n";
-    // }
-    //
+    TimeSeries request2005to2008 = ngm.countHistory("request");
+
+    std::cout << request2005to2008.toString() << std::endl;
+
+    std::vector<int> expectedYears = {2005, 2006, 2007, 2008};
+    std::vector<double> expectedCounts = {646179.0, 677820.0, 697645.0, 795265.0};
+
+    std::cout << request2005to2008.years().size() << std::endl;
+
     // //define your endpoint at the root directory
     // CROW_ROUTE(app, "/")([res](){
-    //     return res.c_str();
+    //     return res;
     // });
     //
     // //set the port, set the app to run on multiple threads, and run the app

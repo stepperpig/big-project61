@@ -85,12 +85,12 @@ TimeSeries TimeSeries::dividedBy(TimeSeries ts) {
 }
 
 void TimeSeries::insertYear(int key, double value) {
-    std::pair<int, double> pair = std::make_pair(key, value);
-    TS.insert(pair);
+    TS.insert_or_assign(key, value);
 }
 
 std::vector<int> TimeSeries::keySet() {
     std::vector<int> keys;
+    keys.reserve(TS.size());
     for (const auto& pair : TS) {
         keys.push_back(pair.first);
     }
@@ -99,6 +99,7 @@ std::vector<int> TimeSeries::keySet() {
 
 std::vector<double> TimeSeries::valueSet() {
     std::vector<double> vals;
+    vals.reserve(TS.size());
     for (const auto& pair : TS) {
         vals.push_back(pair.second);
     }
