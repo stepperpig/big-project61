@@ -3,6 +3,7 @@
 //
 
 #include "NGramMap.h"
+#include "../rapidcsv.h"
 #include <string>
 #include <map>
 #include <vector>
@@ -13,6 +14,7 @@
 #include <sstream>
 #include <utility>
 #include <utility>
+
 
 namespace {
     std::vector<std::string> ssplit(const std::string& s, const std::string& delimiter) {
@@ -40,7 +42,6 @@ NGramMap::NGramMap(const std::string& wordsfile, const std::string& countsfile) 
     // Parse the words file
     parse_words(wordsfile);
     parse_counts(countsfile);
-    print_words();
 }
 
 TimeSeries NGramMap::countHistory(const std::string& word, int startYear, int endYear) {
@@ -152,58 +153,61 @@ std::vector<std::string> NGramMap::get_words() {
 }
 
 void NGramMap::parse_words(const std::string& wordsfile) {
-    std::ifstream infile(wordsfile, std::ios::in);
-    if (!infile) {
-        std::cerr << "file doesn't even exist bruh" << std::endl;
-        return;
-    }
+    rapidcsv::Document doc(wordsfile, rapidcsv::LabelParams(-1, -1),
+        rapidcsv::SeparatorParams('\t'));
 
-    if (!infile.is_open()) {
-        std::cerr << "something went wrong." << std::endl;
-        return;
-    } else {
-        std::string line;
-        while (getline(infile, line)) {
-            std::istringstream iss(line);
-            std::vector<std::string> tokens = ssplit(line, "\t");
-            std::string word = tokens[0];
-            int year = std::stoi(tokens[1]);
-            double appearances = std::stod(tokens[2]);
+    std::vector<std::string> words = doc.GetColumn<std::string>(0);
+    std::vector<int> year = doc.GetColumn<int>(1);
+    std::vector<double> app = doc.GetColumn<double>(2);
 
-            if (containsWord(word)) {
-                TimeSeries ts = getTS(word);
-                ts.insertYear(year, appearances);
-                insertTS(word, ts);
-            } else {
-                TimeSeries ts;
-                ts.insertYear(year, appearances);
-                insertTS(word, ts);
-            }
-
+    for (int i = 0; i < words.size(); i++) {
+        std::string word = words[i];
+        int y = year[i];
+        double a = app[i];
+        std::cout << word << " " << y << " " << a << std::endl;
+        if (containsWord(word)) {
+            TimeSeries ts = getTS(word);
+            ts.insertYear(y, a);
+            insertTS(word, ts);
+        } else {
+            TimeSeries ts;
+            ts.insertYear(y, a);
+            insertTS(word, ts);
         }
     }
-    infile.close();
 }
 
 void NGramMap::parse_counts(const std::string& countsfile) {
-    std::ifstream infile(countsfile, std::ios::in);
-    if (!infile) {
-        std::cerr << "file doesn't even exist bruh" << std::endl;
-        return;
+    rapidcsv::Document doc(countsfile, rapidcsv::LabelParams(-1, -1),
+        rapidcsv::SeparatorParams(','));
+
+    std::vector<int> year = doc.GetColumn<int>(0);
+    std::vector<double> total = doc.GetColumn<double>(1);
+
+    for (int i = 0; i < year.size(); i++) {
+        int y = year[i];
+        double a = total[i];
+        insertYear(y, a);
     }
 
-    if (!infile.is_open()) {
-        std::cerr << "something went wrong." << std::endl;
-        return;
-    } else {
-        std::string line;
-        while (getline(infile, line)) {
-            std::istringstream iss(line);
-            std::vector<std::string> tokens = ssplit(line, ",");
-            int year = std::stoi(tokens[0]);
-            double total = std::stod(tokens[1]);
-            insertYear(year, total);
-        }
-    }
-    infile.close();
+    // std::ifstream infile(countsfile, std::ios::in);
+    // if (!infile) {
+    //     std::cerr << "file doesn't even exist bruh" << std::endl;
+    //     return;
+    // }
+    //
+    // if (!infile.is_open()) {
+    //     std::cerr << "something went wrong." << std::endl;
+    //     return;
+    // } else {
+    //     std::string line;
+    //     while (getline(infile, line)) {
+    //         std::istringstream iss(line);
+    //         std::vector<std::string> tokens = ssplit(line, ",");
+    //         int year = std::stoi(tokens[0]);
+    //         double total = std::stod(tokens[1]);
+    //         insertYear(year, total);
+    //     }
+    // }
+    // infile.close();
 }
